@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R & P</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500&display=swap" rel="stylesheet">
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+            position: relative;
+            color: #d63384;
+        }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        .container {
+            text-align: center;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            max-width: 90%;
+            width: 500px;
+            transition: all 0.5s ease;
+        }
+
+        /* --- TÍTULO TE AMO --- */
+        h1 {
+            font-family: 'Pacifico', cursive;
+            font-size: 4.5rem;
+            color: #e91e63;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            /* CAMBIO 1: Animación solo una vez (quitamos 'infinite') y suavizada */
+            animation: heartbeat 1.5s ease-in-out backwards;
+        }
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: #880e4f;
+            font-weight: bold;
+        }
+
+        /* --- CONTADOR --- */
+        #countdown {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        .time-box {
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+            min-width: 75px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .time-box span {
+            display: block;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #d81b60;
+        }
+        .time-box small {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: #ad1457;
+        }
+        
+        /* Mensaje final oculto por defecto */
+        #final-message {
+            display: none;
+        }
+        #final-message h2 {
+            font-family: 'Pacifico', cursive;
+            font-size: 3rem;
+            color: #d81b60;
+        }
+
+        /* --- ANIMACIONES CSS --- */
+        @keyframes heartbeat {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* --- CORAZONES DE FONDO (FLOTAN HACIA ARRIBA) --- */
+        .heart {
+            position: absolute;
+            bottom: -10vh;
+            background-color: rgba(255, 255, 255, 0.6);
+            display: inline-block;
+            height: 30px;
+            width: 30px;
+            transform: rotate(-45deg);
+            /* Usamos una variable CSS para la duración para controlarla mejor */
+            animation: floatUp var(--fall-duration, 6s) linear infinite;
+            z-index: 1;
+            pointer-events: none; /* CAMBIO 6: Optimización para que no interfieran con clicks */
+        }
+        
+        /* ESTILOS COMUNES DEL CORAZÓN */
+        .heart:before, .heart:after {
+            content: "";
+            background-color: inherit;
+            border-radius: 50%;
+            height: 100%; /* CAMBIO 6: Usar porcentajes para que escale mejor */
+            position: absolute;
+            width: 100%;
+        }
+        .heart:before { top: -50%; left: 0; }
+        .heart:after { left: 50%; top: 0; }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(-45deg) scale(0.8); opacity: 0.8; }
+            100% { transform: translateY(-120vh) rotate(-45deg) scale(1.2); opacity: 0; }
+        }
+
+        /* --- CAMBIO 5: CONFETI (CAEN HACIA ABAJO) --- */
+        .heart.confetti {
+             bottom: auto; /* Reseteamos la posición inferior */
+             top: -10vh;   /* Empiezan desde arriba */
+             animation-name: fallDown;
+             animation-timing-function: ease-out;
+             animation-iteration-count: 1; /* Solo caen una vez */
+             opacity: 1;
+             z-index: 20; /* Por encima del contenedor */
+        }
+
+        @keyframes fallDown {
+             0% { transform: translateY(0) rotate(0deg) scale(0.5); margin-left: 0; }
+             25% { margin-left: var(--sway, 20px); }
+             50% { margin-left: var(--sway-neg, -20px); }
+             100% { transform: translateY(110vh) rotate(360deg) scale(1); opacity: 0; }
+        }
+
+
+        @media (max-width: 480px) {
+            h1 { font-size: 3rem; }
+            .time-box { min-width: 60px; padding: 5px; }
+            .time-box span { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="hearts-container"></div>
+
+    <div class="container" id="main-container">
+        <h1>¡Te Amo!</h1>
+        <p class="subtitle">Queda menos para vernos</p>
+        
+        <div id="countdown">
+            <div class="time-box"><span id="days">00</span><small>Días</small></div>
+            <div class="time-box"><span id="hours">00</span><small>Horas</small></div>
+            <div class="time-box"><span id="minutes">00</span><small>Min</small></div>
+            <div class="time-box"><span id="seconds">00</span><small>Seg</small></div>
+        </div>
+
+        <div id="final-message">
+             <h2>¡Por fin juntos! ❤️</h2>
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIGURACIÓN ---
+        // IMPORTANTE: Para probar el confeti, cambia la fecha a una muy cercana (ej: dentro de 1 minuto)
+        const targetDate = new Date("March 27, 2026 00:00:00").getTime();
+        
+        // CAMBIO 6 (Optimización): Caché de elementos DOM y variables estáticas
+        const elements = {
+            days: document.getElementById("days"),
+            hours: document.getElementById("hours"),
+            minutes: document.getElementById("minutes"),
+            seconds: document.getElementById("seconds"),
+            countdown: document.getElementById("countdown"),
+            finalMessage: document.getElementById("final-message"),
+            heartsContainer: document.getElementById("hearts-container"),
+            mainContainer: document.getElementById("main-container")
+        };
+        const heartColors = ["#ff7675", "#d63031", "#e84393", "#fd79a8", "#ff9a9e"];
+        let backgroundHeartInterval;
+
+        // --- LÓGICA DEL CONTADOR ---
+        function updateTimer() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            // Cálculos de tiempo
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            // Mostrar en el HTML (Usamos textContent por rendimiento)
+            elements.days.textContent = String(days).padStart(2, '0');
+            elements.hours.textContent = String(hours).padStart(2, '0');
+            elements.minutes.textContent = String(minutes).padStart(2, '0');
+            elements.seconds.textContent = String(seconds).padStart(2, '0');
+
+            // Si la cuenta termina
+            if (distance < 0) {
+                clearInterval(timerInterval);
+                clearInterval(backgroundHeartInterval); // Detener corazones de fondo
+                
+                elements.countdown.style.display = "none";
+                elements.finalMessage.style.display = "block";
+                elements.mainContainer.style.transform = "scale(1.1)"; // Pequeño zoom al contenedor
+
+                // CAMBIO 5: Lanzar confeti
+                triggerConfettiExplosion();
+            }
+        }
+
+        // CAMBIO 4: Solución al retraso inicial.
+        // Llamamos a la función una vez inmediatamente antes de iniciar el intervalo.
+        updateTimer(); 
+        const timerInterval = setInterval(updateTimer, 1000);
+
+
+        // --- GENERADOR DE CORAZONES (FONDO Y CONFETI) ---
+        function createHeart(isConfetti = false) {
+            if(!elements.heartsContainer) return;
+
+            const heart = document.createElement("div");
+            heart.classList.add("heart");
+
+            // Posición horizontal aleatoria
+            heart.style.left = Math.random() * 100 + "vw";
+            
+            // Color aleatorio (CAMBIO 6: Usando el array cacheado)
+            const randomColor = heartColors[Math.floor(Math.random() * heartColors.length)];
+            heart.style.backgroundColor = randomColor;
+
+            // Tamaño aleatorio
+            const scale = Math.random() * 0.8 + 0.2;
+            
+            if (isConfetti) {
+                // --- Lógica para Confetti (cae hacia abajo) ---
+                heart.classList.add("confetti");
+                 // Variables CSS para el movimiento lateral al caer
+                heart.style.setProperty('--sway', (Math.random() * 100 - 50) + 'px');
+                heart.style.setProperty('--sway-neg', (Math.random() * 100 - 50) + 'px');
+                heart.style.setProperty('--fall-duration', (Math.random() * 2 + 1.5) + "s"); // Caen rápido
+                 // Rotación inicial aleatoria para el confeti
+                heart.style.transform = `scale(${scale}) rotate(${Math.random() * 360}deg)`;
+
+            } else {
+                 // --- Lógica para Fondo (flota hacia arriba) ---
+                heart.style.setProperty('--fall-duration', (Math.random() * 3 + 3) + "s");
+                heart.style.transform = `scale(${scale}) rotate(-45deg)`;
+            }
+
+            elements.heartsContainer.appendChild(heart);
+
+            // Limpieza (el confeti se limpia más rápido)
+            setTimeout(() => {
+                heart.remove();
+            }, isConfetti ? 4000 : 6000);
+        }
+
+        // Iniciar corazones de fondo
+        backgroundHeartInterval = setInterval(() => createHeart(false), 300);
+
+        // CAMBIO 5: Función para el efecto explosión de confeti
+        function triggerConfettiExplosion() {
+            // Lanzar una ráfaga rápida de muchos corazones
+            let count = 0;
+            const explosion = setInterval(() => {
+                createHeart(true); // Llamamos con isConfetti = true
+                count++;
+                if (count > 100) { // Lanzar 100 corazones y parar
+                    clearInterval(explosion);
+                }
+            }, 30); // Muy rápido (cada 30ms)
+        }
+    </script>
+</body>
+</html>
